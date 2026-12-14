@@ -30,6 +30,12 @@ def main() -> None:
     # mode 0660 (umask 007); chmod explicitly. Never chmod /output.
     os.chmod(entry_path, 0o644)
 
+    # Verify the write round-tripped: what is on disk must be exactly
+    # what we intended, so a partial write or encoding slip fails loudly
+    # here instead of shipping a corrupt entry to the judge.
+    with open(entry_path, "r", encoding="utf-8") as f:
+        assert f.read() == ENTRY, "entry.txt does not match ENTRY"
+
     # Confirm what we wrote: length, bytes and mode, for the run log.
     size = os.path.getsize(entry_path)
     mode = oct(os.stat(entry_path).st_mode & 0o777)
